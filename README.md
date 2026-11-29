@@ -23,6 +23,7 @@ Environment variables:
 - `PORT` (default 3000)
 - `DATA_DIR` (default `./data`)
 - `PUBLIC_URL`: the public origin when the app runs behind a TLS proxy
+- `PROXY_IP_HEADER` (default `x-forwarded-for`): the header the upload limit (30 an hour per address) takes the visitor's address from, using its first entry. Set it to `X-Real-IP` when your proxy overwrites that header with the connecting address, as Tugport does; a proxy that only appends to `X-Forwarded-For` lets a visitor pick their own first entry.
 - `UPSTREAM` (default https://poidh.xyz)
 - `FARCASTER_ACCOUNT_ASSOCIATION`: the signed `{header, payload, signature}` JSON for the mini app manifest
 

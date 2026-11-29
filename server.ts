@@ -11,6 +11,7 @@ const VERSION = (process.env.GIT_SHA || String(Date.now())).slice(0, 8)
 const TTL = 15_000 // fresh window for public API GETs; stale ones are served while refreshing
 const MAX_STALE = 10 * 60_000
 const PUBLIC_URL = process.env.PUBLIC_URL // e.g. https://poidh.borodutch.com behind a TLS proxy
+const IP_HEADER = process.env.PROXY_IP_HEADER?.trim() || 'x-forwarded-for' // X-Real-IP behind a proxy that overwrites it, like Tugport
 const CRAWLER = /bot|crawl|spider|preview|facebookexternalhit|slack|discord|telegram|whatsapp|farcaster|warpcast|embed|okhttp|curl|python|go-http/i
 // Farcaster domain association (JSON {header, payload, signature}), signed by the account that owns the mini app
 const ASSOCIATION = process.env.FARCASTER_ACCOUNT_ASSOCIATION ? JSON.parse(process.env.FARCASTER_ACCOUNT_ASSOCIATION) : undefined
@@ -229,7 +230,7 @@ const uploadsBy = new Map<string, number[]>()
 async function upload(req: Request, url: URL) {
   if (req.headers.get('origin') !== url.origin) return new Response('bad origin', { status: 403 })
   // ponytail: in-memory per-ip limit, resets on restart
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
+  const ip = req.headers.get(IP_HEADER)?.split(',')[0].trim() || 'local'
   const recent = (uploadsBy.get(ip) || []).filter((t) => t > Date.now() - 3600_000)
   if (recent.length >= 30) return new Response('too many uploads, try again later', { status: 429 })
   const body = new Uint8Array(await req.arrayBuffer())
