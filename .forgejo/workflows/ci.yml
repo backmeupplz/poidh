@@ -5,7 +5,8 @@ on:
   pull_request:
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pushes to main and PRs by backmeupplz or radiant on linux-fast (ci-fleet: the home PC first), other PRs on Hetzner
+    runs-on: ${{ (github.event_name != 'pull_request' || contains(fromJSON('["backmeupplz","radiant"]'), github.event.pull_request.user.login)) && 'linux-fast' || 'ubuntu-latest' }}
     container: oven/bun:1.4.4-alpine
     steps:
       - uses: actions/checkout@v4
