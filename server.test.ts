@@ -14,10 +14,11 @@ async function lastUpload(env: Record<string, string>, forged: string, fixed: Re
     cwd: import.meta.dir,
     env: { ...process.env, PUBLIC_URL: '', PORT: String(port), DATA_DIR: mkdtempSync(join(tmpdir(), 'poidh-')), UPSTREAM: 'http://127.0.0.1:9', ...env },
     stdout: 'ignore',
-    stderr: 'ignore',
+    stderr: 'inherit',
   })
   try {
-    for (let i = 0; i < 200; i++) {
+    // up to 60 s: the shared CI runner once needed more than 10 to start it
+    for (let i = 0; i < 1200 && server.exitCode === null; i++) {
       if (await fetch(`${origin}/.well-known/farcaster.json`).then(() => true, () => false)) break
       await Bun.sleep(50)
     }
@@ -34,8 +35,8 @@ async function lastUpload(env: Record<string, string>, forged: string, fixed: Re
 
 test('by default a forged X-Real-IP does not reset the limit', async () => {
   expect(await lastUpload({ PROXY_IP_HEADER: '' }, 'x-real-ip', { 'x-forwarded-for': '1.2.3.4' })).toBe(429)
-}, 30_000)
+}, 90_000)
 
 test('with PROXY_IP_HEADER=X-Real-IP a forged X-Forwarded-For does not reset the limit', async () => {
   expect(await lastUpload({ PROXY_IP_HEADER: 'X-Real-IP' }, 'x-forwarded-for', { 'x-real-ip': '1.2.3.4' })).toBe(429)
-}, 30_000)
+}, 90_000)
